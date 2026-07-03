@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Little Surprise For You ♡</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-pink: #ffdeeb;
+            --mc-pink: #ffb5d2;
+            --mc-dark-pink: #e08bb0;
+            --mc-border: #4a2d3b;
+            --text-color: #5c3a49;
+            --mc-shadow: #73485c;
+            
+            /* Exact Color Palette Sampled From Your Uploaded Heart Image */
+            --h-border: #712b3c;
+            --h-pink: #ff7da1;
+            --h-light: #ffb1c3;
+            --h-gloss: #ffffff;
+            --h-shadow: #d74d6d;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'VT323', monospace;
+            color: var(--text-color);
+            overflow: hidden;
+            font-size: 22px;
+            image-rendering: pixelated;
+            
+            /* Beautiful Cozy Minecraft Sunset Background Scenery */
+            background: linear-gradient(to bottom, #ff9aa2 0%, #ffb7b2 30%, #ffd1d1 65%, #ffdeeb 100%);
+            position: relative;
+        }
+
+        /* Ambient Sunset Blocky Cloud Silhouette in Background Layer */
+        body::before {
+            content: "";
+            position: absolute;
+            bottom: 0; left: 0; width: 100%; height: 180px;
+            background: rgba(224, 139, 176, 0.25);
+            z-index: 0;
+            clip-path: polygon(0% 60%, 10% 60%, 10% 40%, 25% 40%, 25% 70%, 40% 70%, 40% 50%, 60% 50%, 60% 80%, 75% 80%, 75% 60%, 90% 60%, 90% 90%, 100% 90%, 100% 100%, 0% 100%);
+            pointer-events: none;
+        }
+
+        /* --- YOUR CUSTOM HIGH-FIDELITY 17x15 PIXEL ART HEART --- */
+        .pixel-heart {
+            display: grid;
+            grid-template-columns: repeat(17, 4px);
+            grid-template-rows: repeat(15, 4px);
+            gap: 0px;
+            width: max-content;
+            margin: 0 auto;
+        }
+        .px { width: 4px; height: 4px; background: transparent; }
+        
+        /* Shading Class Maps */
+        .hb { background: var(--h-border); }
+        .hp { background: var(--h-pink); }
+        .hl { background: var(--h-light); }
+        .hg { background: var(--h-gloss); }
+        .hs { background: var(--h-shadow); }
+
+        /* Proportionate Clean Scaling Layouts for the 17x15 Grid Matrix */
+        .heart-lg { transform: scale(4.5); }
+        .heart-md { transform: scale(2.2); }
+        .heart-sm { transform: scale(1.3); }
+
+        .bouncing-heart-wrapper {
+            animation: bounce 0.8s infinite alternate ease-in-out;
+            height: 70px;
+            margin-bottom: 50px;
+            cursor: pointer;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-15px); }
+        }
+
+        /* --- Minecraft UI Blocks --- */
+        .mc-btn {
+            background-color: var(--mc-pink);
+            border: 4px solid var(--mc-border);
+            box-shadow: inset -4px -4px 0px var(--mc-shadow), inset 4px 4px 0px #fff;
+            color: white;
+            padding: 10px 20px;
+            cursor: pointer;
+            font-family: 'VT323', monospace;
+            font-size: 24px;
+            text-shadow: 2px 2px 0px var(--mc-shadow);
+            display: inline-block;
+            transition: transform 0.1s;
+        }
+        .mc-btn:active {
+            transform: scale(0.95);
+            box-shadow: inset 4px 4px 0px var(--mc-shadow), inset -4px -4px 0px #fff;
+        }
+
+        .mc-panel {
+            background-color: rgba(255, 255, 255, 0.92);
+            border: 4px solid var(--mc-border);
+            box-shadow: 6px 6px 0px rgba(74, 45, 59, 0.2);
+            padding: 20px;
+            position: relative;
+        }
+
+        .mc-grass-top {
+            background: var(--mc-pink);
+            border-bottom: 6px solid var(--mc-dark-pink);
+            width: 100%;
+            height: 12px;
+            position: absolute;
+            top: 0; left: 0;
+        }
+
+        #particleCanvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; pointer-events: none;
+        }
+
+        .screen {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.6s ease-in-out, transform 0.6s ease-in-out;
+            z-index: 10;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        .hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.92) translateY(20px);
+        }
+
+        /* --- SCREEN 1: PIN LOCK --- */
+        .pin-container {
+            display: flex;
+            gap: 12px;
+            margin: 20px;
+        }
+        .pin-digit {
+            width: 55px;
+            height: 65px;
+            border: 4px solid var(--mc-border);
+            background: #fff;
+            text-align: center;
+            font-size: 38px;
+            font-family: 'VT323', monospace;
+            color: var(--text-color);
+            box-shadow: inset 4px 4px 0px #e2d3da;
+        }
+        .pin-digit:focus {
+            outline: none;
+            background: #fff0f5;
+            border-color: var(--mc-dark-pink);
+        }
+        
+        .shake { animation: shakeUi 0.3s ease-in-out; }
+        @keyframes shakeUi {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        #pinError { color: #cc3355; min-height: 30px; font-weight: bold; font-size: 24px; text-shadow: 1px 1px 0px white;}
+        #unlockSuccess { color: #33aa55; font-size: 26px; text-align: center; min-height: 30px; font-weight: bold;}
+
+        /* --- SCREEN 2: ENVELOPE --- */
+        .envelope-wrapper {
+            cursor: pointer;
+            position: relative;
+            width: 180px;
+            height: 120px;
+            background-color: var(--mc-dark-pink);
+            border: 4px solid var(--mc-border);
+            margin: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s ease-in-out;
+        }
+        .envelope-wrapper:hover { transform: scale(1.05); }
+        .envelope-flap {
+            position: absolute;
+            top: 0; left: 0; width: 0; height: 0;
+            border-left: 86px solid transparent;
+            border-right: 86px solid transparent;
+            border-top: 60px solid var(--mc-pink);
+            transform-origin: top;
+            transition: transform 0.4s ease;
+            z-index: 2;
+        }
+        .envelope-wrapper.open .envelope-flap { transform: rotateX(180deg); z-index: 1; }
+        
+        .envelope-seal-heart {
+            position: absolute;
+            z-index: 3;
+            top: 44px;
+            transition: opacity 0.2s;
+        }
+        .envelope-wrapper.open .envelope-seal-heart { opacity: 0; }
+        
+        .letter-modal {
+            max-width: 540px;
+            width: 100%;
+            max-height: 75vh;
+            overflow-y: auto;
+            text-align: left;
+            line-height: 1.4;
+            display: none;
+            padding: 25px;
+            font-size: 22px;
+            animation: unfold 0.5s forwards ease-out;
+            z-index: 30;
+        }
+        @keyframes unfold {
+            0% { transform: scaleY(0); opacity: 0; }
+            100% { transform: scaleY(1); opacity: 1; }
+        }
+
+        /* --- SCREEN 3: CELEBRATION --- */
+        .wool-banner {
+            background-color: var(--mc-pink);
+            border: 6px dashed var(--mc-border);
+            padding: 12px 60px;
+            font-size: 36px;
+            color: #fff;
+            text-shadow: 3px 3px 0 var(--mc-shadow);
+            box-shadow: inset 0 -6px 0 var(--mc-dark-pink);
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        .banner-heart-decor {
+            position: absolute;
+            top: 18px;
+        }
+        .b-left { left: 20px; } .b-right { right: 20px; }
+
+        .pixel-cake {
+            width: 80px;
+            height: 60px;
+            background: #fff;
+            border: 4px solid var(--mc-border);
+            position: relative;
+            box-shadow: inset 0 -20px 0 #ab5633, inset 0 -35px 0 #fff0f5;
+            margin: 30px auto 10px auto;
+            cursor: pointer;
+            transition: transform 0.2s;
+            z-index: 20;
+        }
+        .pixel-cake::before {
+            content: "";
+            position: absolute;
+            top: 6px; left: 12px;
+            width: 8px; height: 8px;
+            background: #ff4f7d;
+            box-shadow: 20px 4px 0 #ff4f7d, 40px -2px 0 #ff4f7d;
+        }
+        .pixel-candle {
+            width: 8px;
+            height: 20px;
+            background: #fce762;
+            border: 2px solid var(--mc-border);
+            position: absolute;
+            top: -24px; left: 32px;
+        }
+        .candle-flame-pixel {
+            width: 10px;
+            height: 14px;
+            background: #ff7700;
+            position: absolute;
+            top: -40px; left: 31px;
+            animation: flicker 0.2s infinite alternate;
+            border: 2px solid var(--mc-border);
+            opacity: 0;
+        }
+        .pixel-cake.lit .candle-flame-pixel { opacity: 1; }
+        @keyframes flicker {
+            0% { transform: scaleY(1); background: #ffaa00; }
+            100% { transform: scaleY(1.3); background: #ff5500; }
+        }
+
+        .beating-bg-heart {
+            position: absolute;
+            z-index: 2;
+            opacity: 0.08;
+            pointer-events: none;
+            top: 35%;
+        }
+        .screen:not(.hidden) .beating-bg-heart {
+            animation: pulse 1.2s infinite ease-in-out;
+        }
+        @keyframes pulse {
+            0% { transform: scale(14); }
+            50% { transform: scale(16.5); }
+            100% { transform: scale(14); }
+        }
+
+        .typewriter-box {
+            max-width: 520px;
+            text-align: center;
+            min-height: 90px;
+            margin: 15px auto;
+            font-size: 24px;
+            font-style: italic;
+            line-height: 1.3;
+            z-index: 20;
+        }
+        .cursor-blink {
+            display: inline-block;
+            width: 3px;
+            background-color: var(--text-color);
+            margin-left: 3px;
+            animation: blinker 0.8s infinite;
+        }
+        @keyframes blinker { 50% { opacity: 0; } }
+
+        #finalMessage {
+            font-size: 28px;
+            color: #ff2a75;
+            text-shadow: 1px 1px 0px #fff;
+            margin-top: 15px;
+            text-align: center;
+            font-weight: bold;
+            max-width: 450px;
+            z-index: 20;
+        }
+
+        .control-panel {
+            margin-top: 20px;
+            display: flex;
+            gap: 15px;
+            z-index: 20;
+        }
+
+        .popup-msg {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.95);
+            border: 3px solid var(--mc-border);
+            padding: 4px 10px;
+            pointer-events: none;
+            z-index: 1000;
+            font-size: 20px;
+            animation: popUpFade 1.8s forwards ease-out;
+            box-shadow: 3px 3px 0px rgba(0,0,0,0.1);
+        }
+        @keyframes popUpFade {
+            0% { opacity: 0; transform: translateY(15px); }
+            12% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(-35px); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particleCanvas"></canvas>
+
+    <template id="pixelHeartTemplate">
+        <div class="px"></div><div class="px"></div><div class="px"></div><div class="px hb"></div><div class="px hb"></div><div class="px hb"></div><div class="px hb"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px hb"></div><div class="px hb"></div><div class="px hb"></div><div class="px hb"></div><div class="px"></div><div class="px"></div><div class="px"></div>
+        <div class="px"></div><div class="px hb"></div><div class="px hb"></div><div class="px hl"></div><div class="px hl"></div><div class="px hl"></div><div class="px hl"></div><div class="px hb"></div><div class="px hb"></div><div class="px hb"></div><div class="px hl"></div><div class="px hl"></div><div class="px hl"></div><div class="px hl"></div><div class="px hb"></div><div class="px hb"></div><div class="px"></div>
+        <div class="px hb"></div><div class="px hl"></div><div class="px hl"></div><div class="px hl"></div><div class="px hl"></div><div class="px hl"></div><div class="px hl"></div><div class="px hl"></div><div class="px hb"></div><div class="px hl"></div><div class="px hl"></div><div class="px hl"></div><div class="px hg"></div><div class="px hg"></div><div class="px hl"></div><div class="px hl"></div><div class="px hb"></div>
+        <div class="px hb"></div><div class="px hl"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hg"></div><div class="px hg"></div><div class="px hg"></div><div class="px hp"></div><div class="px hp"></div><div class="px hb"></div>
+        <div class="px hb"></div><div class="px hl"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hg"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hb"></div>
+        <div class="px hb"></div><div class="px hl"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hb"></div>
+        <div class="px"></div><div class="px hb"></div><div class="px hs"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hb"></div><div class="px"></div>
+        <div class="px"></div><div class="px"></div><div class="px hb"></div><div class="px hs"></div><div class="px hs"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hb"></div><div class="px"></div><div class="px"></div>
+        <div class="px"></div><div class="px"></div><div class="px text"></div><div class="px hb"></div><div class="px hs"></div><div class="px hs"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hb"></div><div class="px"></div><div class="px"></div><div class="px"></div>
+        <div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px hb"></div><div class="px hs"></div><div class="px hs"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hb"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div>
+        <div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px text"></div><div class="px hb"></div><div class="px hs"></div><div class="px hs"></div><div class="px hp"></div><div class="px hp"></div><div class="px hp"></div><div class="px hb"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div>
+        <div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px text"></div><div class="px hb"></div><div class="px hs"></div><div class="px hs"></div><div class="px hp"></div><div class="px hb"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div>
+        <div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px text"></div><div class="px hb"></div><div class="px hs"></div><div class="px hb"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div>
+        <div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px text"></div><div class="px hb"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div><div class="px"></div>
+    </template>
+
+    <div id="screen1" class="screen">
+        <div class="bouncing-heart-wrapper" onclick="clickHeartExplode(event)">
+            <div class="pixel-heart heart-lg"></div>
+        </div>
+        <h2>A Little Surprise For You ♡</h2>
+        <p style="margin-top: 0;">Enter our secret 4-digit code:</p>
+        <div class="pin-container" id="pinBox">
+            <input type="text" pattern="\d*" inputmode="numeric" maxlength="1" class="pin-digit" oninput="moveNext(this, 0)">
+            <input type="text" pattern="\d*" inputmode="numeric" maxlength="1" class="pin-digit" oninput="moveNext(this, 1)">
+            <input type="text" pattern="\d*" inputmode="numeric" maxlength="1" class="pin-digit" oninput="moveNext(this, 2)">
+            <input type="text" pattern="\d*" inputmode="numeric" maxlength="1" class="pin-digit" oninput="moveNext(this, 3)">
+        </div>
+        <div id="pinError"></div>
+        <div id="unlockSuccess"></div>
+    </div>
+
+    <div id="screen2" class="screen hidden">
+        <div id="envelopeWrapper" class="envelope-wrapper" onclick="openLetter()">
+            <div class="envelope-flap"></div>
+            <div class="pixel-heart heart-md envelope-seal-heart"></div>
+        </div>
+        <h3 id="envelopeHint">Click me!! I have something for u ♡</h3>
+
+        <div id="letterModal" class="mc-panel letter-modal">
+            <div class="mc-grass-top"></div>
+            <p style="margin-top: 10px;"><strong>Happy birthday bbyyy :></strong></p>
+            <p>I hope today is full of happiness because u deserve all the good things in the world. Thank u for always being there for me and for loving me the way u do. I'm really grateful to have u in my life. Meeting u was one of the best things that ever happened to me<33</p>
+            <p>You're honestly the kindest person I've ever met. U always care abt me even when I don't ask u to and it means so much to me. Thank u for always listening to my nonsense and staying with me through everything. I appreciate every little thing u do even if u think it's nothing:p</p>
+            <p>If u ever feel insecure abt urself plsss don't. You're literally the most perfect boy to me :> You're handsome kind caring funny and so so lovable. I wish u could see urself the way I see u because then u would know how amazing u really are. So no more saying bad things abt urself okayyy??! hmphh! >:(</p>
+            <p>Goodluck on ur PAT tests and SPM next year!! I know u can do it. Just study bagus2 and don't be malasss hehe. Don't stress urself too much either. Eat properly sleep enough and take care of urself okay? I'll always be cheering for u from here. I'm already proud of u no matter what:>></p>
+            <p>I know life can be hard sometimes and things won't always go the way u want. But don't be scared okay? Whatever happens I'll always be here for u. If one day u feel tired or feel like giving up just know u can always come to me. I'll listen to everything and I'll always lend u my shoulder. U don't have to go through things alone anymore:'</p>
+            <p>I really hope we can achieve all our dreams together. Let's work hard and become successful so one day we can build our own little house together :> I wanna cook with u watch movies together annoy each other and make lots of happy memories hehe:D</p>
+            <p>Thank u for being patient with me too. I know I overthink a lot and sometimes I get emotional over small things. I'm sorry if I make things difficult sometimes. Thank u for always choosing to stay with me. I'll keep trying to be a better gf for u every day:<</p>
+            <p>I hope this year brings u lots of happiness good health and success. I hope everything u wish for comes true because u deserve nothing but the best:></p>
+            <p>Once again happy birthday my love. Thank u for existing and for making my life so much happier. I love u more than u'll ever know and I hope we can celebrate many many more birthdays together:></p>
+            <p>I love u soooo much baby. Have the best birthday everrr<33</p>
+            <br>
+            <div style="text-align: center;">
+            <button class="mc-btn" onclick="goToCelebration()">Next ➜</button>
+            </div>
+            </div>
+            </div>
+            
+            <div id="screen3" class="screen hidden">
+            <div class="pixel-heart beating-bg-heart"></div>
+            
+            <div class="wool-banner">
+            <div class="pixel-heart heart-sm banner-heart-decor b-left"></div>
+            🎀 Happy Birthday My Sweet Boy 🎀
+            <div class="pixel-heart heart-sm banner-heart-decor b-right"></div>
+            </div>
+            
+            <div id="cake" class="pixel-cake" onclick="igniteCake()">
+            <div class="pixel-candle"></div>
+            <div class="candle-flame-pixel"></div>
+            </div>
+            
+            <div class="typewriter-box">
+            <span id="typewriterText"></span><span class="cursor-blink">|</span>
+            </div>
+            
+            <button id="clickMeBtn" class="mc-btn hidden" onclick="triggerFinalSurprise()">Click Me!! :></button>
+            
+            <div id="finalMessage"></div>
+            
+            <div class="control-panel">
+            <button class="mc-btn" style="font-size: 18px;" onclick="reopenLetter()">🔄 Replay Letter</button>
+            </div>
+            </div>
+            
+            <script>
+            const CORRECT_PIN = "1807";
+            
+            // Inject the image replica matrix content automatically across all heart element targets
+            document.querySelectorAll('.pixel-heart').forEach(heartContainer => {
+            const templateContent = document.getElementById('pixelHeartTemplate').content.cloneNode(true);
+            heartContainer.appendChild(templateContent);
+            });
+            
+            // --- Multi-Particle Simulation Engine ---
+            const canvas = document.getElementById('particleCanvas');
+            const ctx = canvas.getContext('2d');
+            let particles = [];
+            
+            function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+            
+            class GameParticle {
+            constructor(x, y, type, speedX = 0, speedY = 0, optSize = 0) {
+            this.x = x;
+            this.y = y;
+            this.type = type;
+            this.size = optSize || Math.random() * 16 + 14;
+            this.speedX = speedX || (Math.random() * 2 - 1);
+            this.speedY = speedY || (Math.random() * -2 - 1);
+            this.gravity = (this.type === 'confetti' || this.type === 'petal') ? 0.04 : 0;
+            this.alpha = 1;
+            this.life = Math.random() * 120 + 90;
+            this.emoji = "💖";
+            
+            if (this.type === 'petal') this.emoji = "🌸";
+            if (this.type === 'sparkle') this.emoji = "✨";
+            if (this.type === 'cloud') { this.emoji = "☁️"; this.speedY = 0; this.speedX = Math.random() * 0.3 + 0.1; this.size = Math.random() * 30 + 35; }
+            if (this.type === 'flower') this.emoji = ["🌷", "🌹", "🌻"][Math.floor(Math.random() * 3)];
+            if (this.type === 'confetti') this.emoji = ["🎉", "💖", "✨", "🌸"][Math.floor(Math.random() * 4)];
+            if (this.type === 'bee') { this.emoji = "🐝"; this.speedY = (Math.random() * 0.6 - 0.3); }
+            if (this.type === 'pig') this.emoji = "🐷";
+            if (this.type === 'cat') this.emoji = "🐱";
+            if (this.type === 'rabbit') this.emoji = "🐰";
+            if (this.type === 'balloon') { this.emoji = "🎈"; this.speedY = -1.2; this.speedX = Math.sin(Math.random()) * 0.4; this.life = 250; }
+            }
+            update() {
+            this.speedY += this.gravity;
+            this.x += this.speedX;
+            this.y += this.speedY;
+            this.life--;
+            
+            if (this.type === 'petal' || this.type === 'balloon') {
+            this.x += Math.sin(this.life / 15) * 0.6;
+            }
+            if (['pig', 'cat', 'rabbit'].includes(this.type)) {
+            this.x += this.speedX * 0.4;
+            if(Math.random() < 0.01) this.speedX *= -1;
+            }
+            if (this.life < 25) this.alpha -= 0.04;
+            }
+            draw() {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, this.alpha);
+            ctx.font = `${this.size}px Arial`;
+            ctx.fillText(this.emoji, this.x, this.y);
+            ctx.restore();
+            }
+            }
+            
+            function createExplosion(x, y, count = 18, type = 'heart') {
+            for(let i=0; i<count; i++) {
+            let angle = Math.random() * Math.PI * 2;
+            let speed = Math.random() * 4 + 1.5;
+            particles.push(new GameParticle(x, y, type, Math.cos(angle)*speed, Math.sin(angle)*speed));
+            }
+            }
+            
+            function playSimulationEngine() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if (Math.random() < 0.12) {
+            particles.push(new GameParticle(Math.random() * canvas.width, -20, Math.random() > 0.4 ? 'petal' : 'heart'));
+            }
+            if (Math.random() < 0.03) {
+            particles.push(new GameParticle(-50, Math.random() * canvas.height * 0.25, 'cloud'));
+            }
+            
+            if (!document.getElementById('screen3').classList.contains('hidden')) {
+            if (Math.random() < 0.015) {
+            let randomMob = ['pig', 'cat', 'bee', 'rabbit', 'balloon'][Math.floor(Math.random() * 5)];
+            let startY = randomMob === 'bee' ? Math.random() * canvas.height * 0.5 : canvas.height - 40;
+            particles.push(new GameParticle(Math.random() * canvas.width, startY, randomMob, Math.random() * 2 - 1));
+            }
+            }
+            
+            particles = particles.filter(p => p.life > 0 && p.alpha > 0);
+            particles.forEach(p => {
+            p.update();
+            p.draw();
+            });
+            requestAnimationFrame(playSimulationEngine);
+            }
+            playSimulationEngine();
+            
+            // --- UI Interactions ---
+            window.addEventListener('mousemove', (e) => {
+            if (Math.random() < 0.12) {
+            particles.push(new GameParticle(e.clientX, e.clientY, 'heart', Math.random()*1-0.5, Math.random()*1-0.5, 15));
+            }
+            });
+            
+            window.addEventListener('touchmove', (e) => {
+            if (Math.random() < 0.15) {
+            let t = e.touches[0];
+            particles.push(new GameParticle(t.clientX, t.clientY, 'heart', Math.random()*1-0.5, Math.random()*1-0.5, 15));
+            }
+            });
+            
+            window.addEventListener('click', (e) => {
+            if(e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT' && !e.target.closest('.pixel-heart')) {
+            createExplosion(e.clientX, e.clientY, 10, 'sparkle');
+            dispatchNotification(e.clientX, e.clientY);
+            }
+            });
+            
+            function clickHeartExplode(e) {
+            createExplosion(e.clientX, e.clientY, 25, 'heart');
+            }
+            
+            function dispatchNotification(x, y) {
+            const strings = ["hehe ♡", "mwah!!", "ur loved :>", "cutie alert!!", "sending hugs ⸜(｡˃ ᵕ ˂ )⸝♡"];
+            const pop = document.createElement('div');
+            pop.className = 'popup-msg';
+            pop.style.left = `${Math.min(x, window.innerWidth - 160)}px`;
+            pop.style.top = `${y - 25}px`;
+            pop.innerText = strings[Math.floor(Math.random() * strings.length)];
+            document.body.appendChild(pop);
+            setTimeout(() => pop.remove(), 1800);
+            }
+            
+            // --- Pin Input Sequence Workflow ---
+            const inputs = document.querySelectorAll('.pin-digit');
+            function moveNext(input, index) {
+            if (input.value.length === 1 && index < 3) {
+            inputs[index + 1].focus();
+            }
+            
+            let entered = "";
+            inputs.forEach(i => entered += i.value);
+            
+            if (entered.length === 4) {
+            if (entered === CORRECT_PIN) {
+            document.getElementById('pinError').innerText = "";
+            document.getElementById('unlockSuccess').innerText = "YAYYY!! You unlocked my heart :>";
+            createExplosion(window.innerWidth/2, window.innerHeight/2, 45, 'heart');
+            createExplosion(window.innerWidth/2, window.innerHeight/2, 20, 'sparkle');
+            
+            setTimeout(() => {
+            document.getElementById('screen1').classList.add('hidden');
+            document.getElementById('screen2').classList.remove('hidden');
+            }, 1900);
+            } else {
+            const box = document.getElementById('pinBox');
+            box.classList.add('shake');
+            document.getElementById('pinError').innerText = "Oopsie!! Wrong pin >:(";
+            
+            setTimeout(() => {
+            box.classList.remove('shake');
+            inputs.forEach(i => i.value = "");
+            inputs[0].focus();
+            }, 400);
+            }
+            }
+            }
+            
+            function openLetter() {
+            document.getElementById('envelopeWrapper').classList.add('open');
+            document.getElementById('envelopeHint').style.display = 'none';
+            createExplosion(window.innerWidth/2, window.innerHeight/2, 35, 'heart');
+            
+            setTimeout(() => {
+            document.getElementById('letterModal').style.display = 'block';
+            }, 550);
+            }
+            
+            function goToCelebration() {
+            document.getElementById('screen2').classList.add('hidden');
+            document.getElementById('screen3').classList.remove('hidden');
+            startTypingScript();
+            }
+            
+            // --- Character Typewriter Sequence ---
+            const typistText = `«"I hope this year brings u endless happiness, success, lots of yummy food, good health, and all the love u deserve. I'm always proud of u and I'll always be cheering for u. Happy Birthday my love!! ♡"»`;
+            
+            function startTypingScript() {
+            let idx = 0;
+            const container = document.getElementById('typewriterText');
+            container.innerText = "";
+            
+            function printChar() {
+            if (idx < typistText.length) {
+            container.innerText += typistText.charAt(idx);
+            idx++;
+            setTimeout(printChar, 45);
+            } else {
+            document.getElementById('clickMeBtn').classList.remove('hidden');
+            }
+            }
+            setTimeout(printChar, 600);
+            }
+            
+            function igniteCake() {
+            const c = document.getElementById('cake');
+            c.classList.add('lit');
+            createExplosion(window.innerWidth/2, window.innerHeight/2 - 40, 25, 'sparkle');
+            }
+            
+            function triggerFinalSurprise() {
+            for (let wave = 0; wave < 6; wave++) {
+            setTimeout(() => {
+            createExplosion(Math.random() * canvas.width, Math.random() * canvas.height, 25, 'confetti');
+            }, wave * 180);
+            }
+            
+            igniteCake();
+            document.body.style.background = "linear-gradient(to bottom, #ff90b3 0%, #ffb5d2 100%)";
+            document.getElementById('finalMessage').innerText = "Thank u for being born. I love u forever ♡ Happy Birthday Bbyyy!! <33";
+            }
+            
+            function reopenLetter() {
+            document.body.style.background = "linear-gradient(to bottom, #ff9aa2 0%, #ffb7b2 30%, #ffd1d1 65%, #ffdeeb 100%)";
+            document.getElementById('finalMessage').innerText = "";
+            document.getElementById('cake').classList.remove('lit');
+            document.getElementById('clickMeBtn').classList.add('hidden');
+            
+            document.getElementById('screen3').classList.add('hidden');
+            document.getElementById('screen2').classList.remove('hidden');
+            }
+            </script>
+            </body>
+            </html>
